@@ -26,7 +26,7 @@ env:
   EXTRA_GUIDES: |
     https://github.com/matthuisman/i.mjh.nz/raw/master/Roku/all.xml.gz
     https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz
-    https://epgshare01.online/epgshare01/epg_ripper_RAKUTEN_EN1.xml.gz
+    https://epgshare01.online/epgshare01/epg_ripper_RAKUTEN1.xml.gz
 
 jobs:
   build:
