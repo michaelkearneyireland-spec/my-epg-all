@@ -35,7 +35,7 @@ const norm = s => unxml(s)
   .trim();
 
 const countryOf = id => {
-  const m = (id || '').match(/\.([a-z]{2})(@|$)/i);
+  const m = (id || '').match(/\.([a-z]{2})\d*(@|$)/i);  // .us, .uk, .us2 …
   return m ? m[1].toLowerCase().replace('gb', 'uk') : null;
 };
 
