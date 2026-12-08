@@ -19,6 +19,14 @@ env:
   PARALLEL: 80                                              # streams tested at once
   GROUP_BY: country                                         # sort and group by country (delete this line to keep iptv-org's order)
   FIRST_COUNTRIES: Ireland,United Kingdom                   # shown first, then the rest A-Z
+  # Extra playlists added after the main channels, one per line: <Label> <address>
+  EXTRA_PLAYLISTS: |
+    Roku https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/refs/heads/main/playlists/roku_all.m3u
+  # Ready-made guides merged into guide.xml, one address per line
+  EXTRA_GUIDES: |
+    https://github.com/matthuisman/i.mjh.nz/raw/master/Roku/all.xml.gz
+    https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz
+    https://epgshare01.online/epgshare01/epg_ripper_RAKUTEN_EN1.xml.gz
 
 jobs:
   build:
@@ -46,6 +54,17 @@ jobs:
           node filter-playlist.js source.m3u filtered.m3u \
             "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/guide.xml.gz"
 
+      - name: Add extra playlists (EXTRA_PLAYLISTS)
+        run: |
+          args=(); i=0
+          while read -r label url; do
+            [ -z "$url" ] && continue
+            i=$((i+1))
+            if curl -fsSL --retry 2 -o "extra-$i.m3u" "$url"; then args+=("$label=extra-$i.m3u"); else echo "Could not download $label playlist, skipping it"; fi
+          done <<< "$EXTRA_PLAYLISTS"
+          node merge-playlists.js filtered.m3u combined.m3u "${args[@]}"
+          mv combined.m3u filtered.m3u
+
       - name: Remove dead streams
         run: node check-streams.js filtered.m3u public/playlist.m3u public/dead-channels.txt
 
@@ -65,10 +84,20 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/public"
           npm run grab --- \
             --channels="$GITHUB_WORKSPACE/channels.generated.xml" \
-            --output="$GITHUB_WORKSPACE/public/guide.xml" \
-            --gzip="$GITHUB_WORKSPACE/public/guide.xml.gz" \
+            --output="$GITHUB_WORKSPACE/grabbed.xml" \
             --days=3 \
             --maxConnections=10
+
+      - name: Add extra guides (EXTRA_GUIDES)
+        run: |
+          files=(grabbed.xml); i=0
+          while read -r url; do
+            [ -z "$url" ] && continue
+            i=$((i+1))
+            if curl -fsSL --retry 2 --max-time 600 -o "extra-guide-$i" "$url"; then files+=("extra-guide-$i"); else echo "Could not download $url, skipping it"; fi
+          done <<< "$EXTRA_GUIDES"
+          node merge-guides.js public/guide.xml "${files[@]}"
+          gzip -9 -k -f public/guide.xml
 
       - name: Add a simple index page
         run: |
