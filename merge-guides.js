@@ -39,6 +39,7 @@ async function readGuide(file, n) {
   let channels = 0, programmes = 0, dropped = 0;
 
   const take = (el, isChannel) => {
+    el = el.replace(/\s*\r?\n\s*/g, ' '); // one element per line
     const id = (el.match(isChannel ? /\sid="([^"]*)"/ : /\schannel="([^"]*)"/) || [])[1];
     if (id === undefined) return;
     if (!owner.has(id)) owner.set(id, n);

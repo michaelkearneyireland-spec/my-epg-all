@@ -99,10 +99,13 @@ jobs:
           node merge-guides.js public/guide.xml "${files[@]}"
           gzip -9 -k -f public/guide.xml
 
+      - name: Match remaining channels to the guide by name
+        run: node match-names.js public/guide.xml public/playlist.m3u public/name-matched.txt
+
       - name: Add a simple index page
         run: |
           cp channels.generated.xml public/channels.xml
-          echo '<!doctype html><title>EPG</title><p><a href="guide.xml">guide.xml</a> | <a href="guide.xml.gz">guide.xml.gz</a> | <a href="playlist.m3u">playlist.m3u</a> | <a href="dead-channels.txt">removed as dead</a> | <a href="channels.xml">channel list used</a></p>' > public/index.html
+          echo '<!doctype html><title>EPG</title><p><a href="guide.xml">guide.xml</a> | <a href="guide.xml.gz">guide.xml.gz</a> | <a href="playlist.m3u">playlist.m3u</a> | <a href="dead-channels.txt">removed as dead</a> | <a href="name-matched.txt">matched by name</a> | <a href="channels.xml">channel list used</a></p>' > public/index.html
           ls -lh public
 
       - uses: actions/upload-pages-artifact@v5
