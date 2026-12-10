@@ -23,10 +23,16 @@ env:
   EXTRA_PLAYLISTS: |
     Roku https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/refs/heads/main/playlists/roku_all.m3u
     Plex https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_gb.m3u
+    Xumo https://raw.githubusercontent.com/BuddyChewChew/xumo-playlist-generator/refs/heads/main/playlists/xumo_playlist.m3u
+    Tubi https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/tubi_all.m3u
   # Ready-made guides merged into guide.xml, one address per line
   EXTRA_GUIDES: |
     https://github.com/matthuisman/i.mjh.nz/raw/master/Roku/all.xml.gz
     https://github.com/matthuisman/i.mjh.nz/raw/master/Plex/gb.xml.gz
+    https://raw.githubusercontent.com/BuddyChewChew/xumo-playlist-generator/main/playlists/xumo_epg.xml.gz
+    https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/tubi_epg.xml
+    https://github.com/matthuisman/i.mjh.nz/raw/master/PlutoTV/all.xml.gz
+    https://github.com/matthuisman/i.mjh.nz/raw/master/SamsungTVPlus/all.xml.gz
     https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz
     https://epgshare01.online/epgshare01/epg_ripper_RAKUTEN1.xml.gz
 
