@@ -1,0 +1,4 @@
+# Channels never removed by the dead-stream check.
+# One tvg-id per line, or group:<start of group name> to keep a whole group.
+# Plex UK blocks GitHub's US servers, so its channels are kept untested.
+group:Plex:

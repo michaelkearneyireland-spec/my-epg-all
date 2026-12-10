@@ -9,6 +9,8 @@
 // The address is tested from GitHub's servers (in the US), so streams that
 // only work from certain countries may be judged differently than at home.
 // Streams with tvg-ids in keep.txt (next to this script) are never removed.
+// A keep.txt line like "group:Plex:" keeps every channel whose group starts
+// with that text (for services that block GitHub's US servers).
 
 const fs = require('fs');
 const path = require('path');
@@ -24,10 +26,13 @@ const PARALLEL = Number(process.env.PARALLEL) || 40;
 const DEFAULT_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
 const keep = new Set();
+const keepGroups = [];
 const keepFile = path.join(__dirname, 'keep.txt');
 if (fs.existsSync(keepFile)) {
   for (const l of fs.readFileSync(keepFile, 'utf8').split(/\r?\n/)) {
-    if (l.trim() && !l.trim().startsWith('#')) keep.add(l.trim());
+    const t = l.trim();
+    if (!t || t.startsWith('#')) continue;
+    if (t.startsWith('group:')) keepGroups.push(t.slice(6)); else keep.add(t);
   }
 }
 
@@ -126,7 +131,8 @@ async function main() {
 
   const out = [header], dead = [];
   entries.forEach((e, i) => {
-    if (results[i].ok || keep.has(e.id)) out.push(...e.block);
+    const group = (e.block[0].match(/group-title="([^"]*)"/) || [])[1] || '';
+    if (results[i].ok || keep.has(e.id) || keepGroups.some(g => group.startsWith(g))) out.push(...e.block);
     else dead.push(`${e.id || '(no id)'}\t${e.name}\t${results[i].why}\t${e.url}`);
   });
   fs.writeFileSync(output, out.join('\n') + '\n');
